@@ -18,7 +18,7 @@ export function SquashTreeNode({
   onTestCaseSelect, 
   selectedTestCaseId 
 }: SquashTreeNodeProps) {
-  const [isExpanded, setIsExpanded] = useState(level < 2);
+  const [isExpanded, setIsExpanded] = useState(false);
   
   const hasChildren = node.children && node.children.length > 0;
   const isTestCase = node.type === 'testcase';
@@ -32,6 +32,10 @@ export function SquashTreeNode({
     }
   };
 
+  const handleExpandClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsExpanded(!isExpanded);
+  };
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -69,10 +73,8 @@ export function SquashTreeNode({
         {hasChildren && (
           <button
             className="flex items-center justify-center w-4 h-4 rounded hover:bg-red-100 dark:hover:bg-red-800"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsExpanded(!isExpanded);
-            }}
+            onClick={handleExpandClick}
+            aria-label={isExpanded ? "Collapse" : "Expand"}
           >
             {isExpanded ? (
               <ChevronDown className="w-3 h-3 text-red-600" />

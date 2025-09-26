@@ -102,10 +102,32 @@ export function useSquashData() {
       };
     };
 
-    // Add folders to projects (simplified - in real scenario would need proper mapping)
-    if (projectNodes.length > 0 && rootFolders.length > 0) {
-      projectNodes[0].children = rootFolders.map(convertFolderToTreeNode);
-    }
+    // Add folders and test cases to projects
+    projectNodes.forEach(projectNode => {
+      const projectId = (projectNode.data as Project).id;
+      const projectFolders = rootFolders.filter(folder => {
+        // In a real scenario, you'd have a projectId field on folders
+        // For now, we'll assign all root folders to the first project
+        return projectId === projects[0]?.id;
+      });
+      
+      const projectTestCases = testCases.filter(tc => !tc.folderId);
+      
+      const children: TreeNode[] = [];
+      
+      // Add folders
+      children.push(...projectFolders.map(convertFolderToTreeNode));
+      
+      // Add test cases that don't belong to any folder
+      children.push(...projectTestCases.map(testCase => ({
+        id: `testcase-${testCase.id}`,
+        name: testCase.name,
+        type: 'testcase' as const,
+        data: testCase
+      })));
+      
+      projectNode.children = children.length > 0 ? children : undefined;
+    });
 
     return projectNodes;
   }, [projects, folders, testCases]);

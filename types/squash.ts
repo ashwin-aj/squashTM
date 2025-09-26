@@ -19,7 +19,7 @@ export interface TestCase {
   script?: string;
   charter?: string;
   sessionDuration?: number;
-  folderId?: number;
+  folderId?: number | null;
 }
 
 export interface TestStep {
