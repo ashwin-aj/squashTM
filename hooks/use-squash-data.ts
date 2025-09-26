@@ -46,6 +46,8 @@ export function useSquashData() {
   }, [fetchData]);
 
   const buildTreeData = useCallback((): TreeNode[] => {
+    if (projects.length === 0) return [];
+    
     const projectNodes: TreeNode[] = projects.map(project => ({
       id: `project-${project.id}`,
       name: project.name,
@@ -105,13 +107,20 @@ export function useSquashData() {
     // Add folders and test cases to projects
     projectNodes.forEach(projectNode => {
       const projectId = (projectNode.data as Project).id;
-      const projectFolders = rootFolders.filter(folder => {
-        // In a real scenario, you'd have a projectId field on folders
-        // For now, we'll assign all root folders to the first project
-        return projectId === projects[0]?.id;
-      });
       
-      const projectTestCases = testCases.filter(tc => !tc.folderId);
+      // For demo purposes, distribute folders across projects
+      const projectIndex = projects.findIndex(p => p.id === projectId);
+      const foldersPerProject = Math.ceil(rootFolders.length / projects.length);
+      const startIndex = projectIndex * foldersPerProject;
+      const endIndex = Math.min(startIndex + foldersPerProject, rootFolders.length);
+      const projectFolders = rootFolders.slice(startIndex, endIndex);
+      
+      // Get test cases that don't belong to any folder for this project
+      const orphanTestCases = testCases.filter(tc => !tc.folderId);
+      const testCasesPerProject = Math.ceil(orphanTestCases.length / projects.length);
+      const tcStartIndex = projectIndex * testCasesPerProject;
+      const tcEndIndex = Math.min(tcStartIndex + testCasesPerProject, orphanTestCases.length);
+      const projectTestCases = orphanTestCases.slice(tcStartIndex, tcEndIndex);
       
       const children: TreeNode[] = [];
       
